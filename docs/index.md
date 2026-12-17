@@ -1,6 +1,6 @@
-# Enterprise Windows Infrastructure Lab
+# Enterprise Hybrid Infrastructure Lab
 
-> A virtualised enterprise environment built to simulate real-world Windows infrastructure, Active Directory administration, Group Policy, delegated permissions, and remote management. 
+> A virtualised enterprise environment built to simulate real-world Windows and Linux infrastructure: Active Directory administration, Group Policy, delegated permissions, remote management, Linux server administration and cross-platform integration.
 
 !!! warning "Work in progress"
     This lab is under active development. Documentation and validation results will be updated as additional infrastructure components and administrative roles are implemented and tested.
@@ -39,6 +39,22 @@
 
   [:octicons-arrow-right-24: View Remote Administration](remote-administration/overview.md)
 
+* :material-linux:{ .lg .middle } **Linux Administration**
+
+  ---
+
+  Ubuntu Server build, filesystem, users and permissions, SSH hardening, firewall, services and package management.
+
+  [:octicons-arrow-right-24: Explore Linux](linux/overview.md)
+
+* :material-swap-horizontal:{ .lg .middle } **Cross-Platform Integration**
+
+  ---
+
+  Linux-to-Windows SMB file sharing using a dedicated Active Directory service account, CIFS and persistent mounts.
+
+  [:octicons-arrow-right-24: View Integration](linux/smb_integration.md)
+
 </div>
 
 ---
@@ -61,6 +77,11 @@
   `WS_01`
   `WS_02`
 
+* **Linux Server**
+
+  Ubuntu Server
+  SMB client · SSH · systemd
+
 * **Virtualisation**
 
   Fedora Linux
@@ -79,18 +100,21 @@
                          │    KVM / libvirt     │
                          └──────────┬───────────┘
                                     │
-                         192.168.150.0/24
+                            192.168.150.0/24
                                     │
-              ┌─────────────────────┼─────────────────────┐
-              │                     │                     │
-      ┌───────▼────────┐    ┌───────▼────────┐    ┌───────▼────────┐
-      │ Domain         │    │ WS_01          │    │ WS_02          │
-      │ Controller     │    │                │    │                │
-      │                │    │ Windows Client │    │ Windows Client │
-      │ Active Dir.    │    │                │    │                │
-      │ DNS            │    │ Domain Joined  │    │ Domain Joined  │
-      │ Group Policy   │    │                │    │                │
-      └────────────────┘    └────────────────┘    └────────────────┘
+        ┌──────────────────┬────────┴─────────┬──────────────────┐
+        │                  │                  │                  │
+┌───────▼────────┐ ┌───────▼────────┐ ┌───────▼────────┐ ┌───────▼────────┐
+│ Domain         │ │ WS_01          │ │ WS_02          │ │ Ubuntu Server  │
+│ Controller     │ │                │ │                │ │                │
+│                │ │ Windows Client │ │ Windows Client │ │ Linux Server   │
+│ Active Dir.    │ │                │ │                │ │                │
+│ DNS            │ │ Domain Joined  │ │ Domain Joined  │ │ SMB Client     │
+│ Group Policy   │ │                │ │                │ │ (CIFS mount)   │
+│ File Share     │ │                │ │                │ │                │
+└───────▲────────┘ └────────────────┘ └────────────────┘ └───────┬────────┘
+        │                                                        │
+        └───────── SMB 3.0 · svc_linux_smb · read-only ──────────┘
 ```
 
 [:material-sitemap: View Full Architecture](environment/architecture_network.md)
@@ -161,6 +185,12 @@ Troubleshooting Group Policy Modeling across Active Directory delegation, GPO ta
 
 [:octicons-arrow-right-24: Read the Investigation](delegated-administration/permission-testing/sysadmin.md#step-9-test-rsop-planning)
 
+### Linux-to-Windows SMB Integration
+
+Mounting a Windows file share on Ubuntu Server across CIFS mount failures, SMB protocol versions, DNS resolution, a least-privilege AD service account, share and NTFS permissions, secured credentials and persistent `fstab` mounting.
+
+[:octicons-arrow-right-24: Read the Investigation](linux/smb_integration.md)
+
 ---
 
 ## Key Principles
@@ -173,6 +203,7 @@ This lab focuses on applying and testing enterprise administration concepts:
 * **Defence in depth**
 * **Layered troubleshooting**
 * **Configuration validation**
+* **Cross-platform integration**
 * **Understanding permission boundaries**
 
 ---
@@ -187,5 +218,7 @@ This lab focuses on applying and testing enterprise administration concepts:
 * [Delegated Administration](delegated-administration/overview.md)
 * [Permission Testing](delegated-administration/permission-testing/overview.md)
 * [Remote Administration](remote-administration/overview.md)
+* [Linux Administration](linux/overview.md)
+* [Cross-Platform Integration](linux/smb_integration.md)
 
 </div>
