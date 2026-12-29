@@ -1579,10 +1579,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#stage-2-create-a-dedicated-ssh-administration-account" class="md-nav__link">
+  <a href="#stage-1-create-a-dedicated-ssh-administration-account" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stage 2 – Create a dedicated SSH administration account
+        Stage 1 – Create a dedicated SSH administration account
       
     </span>
   </a>
@@ -1590,15 +1590,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stage-3-configure-ssh-key-based-authentication" class="md-nav__link">
+  <a href="#stage-2-configure-ssh-key-based-authentication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stage 3 – Configure SSH key-based authentication
+        Stage 2 – Configure SSH key-based authentication
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Stage 3 – Configure SSH key-based authentication">
+    <nav class="md-nav" aria-label="Stage 2 – Configure SSH key-based authentication">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1721,10 +1721,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#stage-2-create-a-dedicated-ssh-administration-account" class="md-nav__link">
+  <a href="#stage-1-create-a-dedicated-ssh-administration-account" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stage 2 – Create a dedicated SSH administration account
+        Stage 1 – Create a dedicated SSH administration account
       
     </span>
   </a>
@@ -1732,15 +1732,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#stage-3-configure-ssh-key-based-authentication" class="md-nav__link">
+  <a href="#stage-2-configure-ssh-key-based-authentication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Stage 3 – Configure SSH key-based authentication
+        Stage 2 – Configure SSH key-based authentication
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Stage 3 – Configure SSH key-based authentication">
+    <nav class="md-nav" aria-label="Stage 2 – Configure SSH key-based authentication">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1838,27 +1838,27 @@
 
 
 <h1 id="ssh-hardening">SSH Hardening</h1>
-<h2 id="stage-2-create-a-dedicated-ssh-administration-account">Stage 2 – Create a dedicated SSH administration account</h2>
+<h2 id="stage-1-create-a-dedicated-ssh-administration-account">Stage 1 – Create a dedicated SSH administration account</h2>
 <p><strong>Goal:</strong> Avoid using root for remote administration.</p>
-<p>For this exercise, create a dedicated administrative account on the Ubuntu server:</p>
+<p>I created a dedicated administrative account on the Ubuntu server:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>adduser<span class="w"> </span>sysadmin
 </code></pre></div>
-<p>Give the account sudo privileges:</p>
+<p>I then gave the account sudo privileges by adding it to the <code>sudo</code> group:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> </span>sudo<span class="w"> </span>sysadmin
 </code></pre></div>
-<p>Verify the account and its group membership:</p>
+<p>I verified the account and its group membership. The output showed <code>sudo</code> in its groups:</p>
 <div class="highlight"><pre><span></span><code>id<span class="w"> </span>sysadmin
 </code></pre></div>
-<p>Check its sudo access:</p>
+<p>Finally, I checked its sudo access, which showed <code>(ALL : ALL) ALL</code>:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>-l<span class="w"> </span>-U<span class="w"> </span>sysadmin
 </code></pre></div>
-<p><img alt="ssh admin account" src="/ssh_administration_account.png" /></p>
+<p><img alt="ssh admin account" src="../../assets/images/ssh_administration_account.png" /></p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>A non-standard username is not a meaningful security control by itself. The benefit is using a dedicated, identifiable account rather than permitting direct root login.</p>
 </div>
 <hr />
-<h2 id="stage-3-configure-ssh-key-based-authentication">Stage 3 – Configure SSH key-based authentication</h2>
+<h2 id="stage-2-configure-ssh-key-based-authentication">Stage 2 – Configure SSH key-based authentication</h2>
 <p><strong>Goal:</strong> Replace password logins with an Ed25519 key pair, so only a machine holding the private key can log in as <code>sysadmin</code>.</p>
 <h3 id="how-the-key-pair-works">How the key pair works</h3>
 <table>
@@ -1882,17 +1882,18 @@
 </tr>
 </tbody>
 </table>
-<p>The key pair is generated on the <strong>client</strong>, the machine I connect <em>from</em>, not on the Ubuntu server. The public key is then copied to the server.</p>
+<p>I generated the key pair on the <strong>client</strong>, the machine I connect <em>from</em>, not on the Ubuntu server, and then copied the public key to the server.</p>
 <div class="admonition tip">
 <p class="admonition-title">Lesson learned</p>
 <p>I first generated the key pair on the Ubuntu server under my main account. That put the private key on the wrong machine, and it wasn't linked to the <code>sysadmin</code> account at all. I deleted it and generated a new pair on the Windows client.</p>
 </div>
 <h3 id="step-1-check-the-openssh-client">Step 1 – Check the OpenSSH client</h3>
-<p>In PowerShell on the Windows admin workstation:</p>
+<p>I confirmed the OpenSSH client was installed by running this in PowerShell on the Windows admin workstation:</p>
 <div class="highlight"><pre><span></span><code><span class="n">ssh</span> <span class="n">-V</span>
 </code></pre></div>
 <p>The OpenSSH client is built into Windows 10/11 and Windows Server 2019+.</p>
 <h3 id="step-2-generate-the-key-pair-on-the-client">Step 2 – Generate the key pair on the client</h3>
+<p>I generated an Ed25519 key pair:</p>
 <div class="highlight"><pre><span></span><code><span class="n">ssh-keygen</span> <span class="n">-t</span> <span class="n">ed25519</span> <span class="n">-C</span> <span class="s2">&quot;sysadmin-access&quot;</span>
 </code></pre></div>
 <ul>
@@ -1900,12 +1901,12 @@
 <li><code>-C "sysadmin-access"</code> adds a comment to label the key.</li>
 <li>I set a passphrase to protect the private key if the file is ever copied.</li>
 </ul>
-<p>The keys are saved in the Windows user's profile: <code>C:\Users\&lt;user&gt;\.ssh\</code>.</p>
+<p>The keys were saved in the Windows user's profile: <code>C:\Users\&lt;user&gt;\.ssh\</code>.</p>
 <h3 id="step-3-copy-the-public-key-to-the-server">Step 3 – Copy the public key to the server</h3>
 <p>Most guides use <code>ssh-copy-id sysadmin@SERVER_IP</code>, but <code>ssh-copy-id</code> is a Linux/macOS script and is <strong>not available on Windows</strong>. I used this PowerShell equivalent:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">type </span><span class="nv">$env:USERPROFILE</span><span class="p">\.</span><span class="n">ssh</span><span class="p">\</span><span class="n">id_ed25519</span><span class="p">.</span><span class="n">pub</span> <span class="p">|</span> <span class="n">ssh</span> <span class="n">sysadmin</span><span class="nv">@192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">150</span><span class="p">.</span><span class="n">100</span> <span class="s2">&quot;mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 700 ~/.ssh &amp;&amp; chmod 600 ~/.ssh/authorized_keys&quot;</span>
 </code></pre></div>
-<p>This asks for the <code>sysadmin</code> <strong>account password</strong> one last time.</p>
+<p>This asked for the <code>sysadmin</code> <strong>account password</strong> one last time.</p>
 <h4 id="command-breakdown">Command breakdown</h4>
 <p><strong>Windows side (before the pipe)</strong></p>
 <table>
@@ -1997,6 +1998,7 @@
 <p>SSH checks the permissions on <code>.ssh</code> and <code>authorized_keys</code>. If other users could write to them, someone could add their own key, so SSH ignores the key and falls back to password login. Wrong permissions are one of the most common reasons key-based login fails.</p>
 </div>
 <h3 id="step-4-test-key-based-login">Step 4 – Test key-based login</h3>
+<p>I tested the login from the Windows client. It asked for the key passphrase rather than the account password, confirming key-based authentication was working:</p>
 <div class="highlight"><pre><span></span><code><span class="n">ssh</span> <span class="n">sysadmin</span><span class="nv">@192</span><span class="p">.</span><span class="n">168</span><span class="p">.</span><span class="n">150</span><span class="p">.</span><span class="n">100</span>
 </code></pre></div>
 <table>
@@ -2017,7 +2019,7 @@
 </tr>
 </tbody>
 </table>
-<p>To check on the server:</p>
+<p>On the server, I confirmed the key and permissions were in place:</p>
 <div class="highlight"><pre><span></span><code>cat<span class="w"> </span>~/.ssh/authorized_keys<span class="w">      </span><span class="c1"># should contain a line starting with ssh-ed25519</span>
 ls<span class="w"> </span>-ld<span class="w"> </span>~/.ssh<span class="w">                   </span><span class="c1"># drwx------</span>
 ls<span class="w"> </span>-l<span class="w"> </span>~/.ssh/authorized_keys<span class="w">    </span><span class="c1"># -rw-------</span>
