@@ -68,4 +68,4 @@ nav:
       - Ubuntu Server Configuration: linux/ubuntu_server.md 
       - Ubuntu Server AD Join via SSH: linux/ubuntu_ad_join.md
       - Linux-to-Windows SMB Integration: linux/smb_integration.md
-      - Securing the Server: SSH Hardening: linux/ssh_hardening.md
+      - SSH Hardening: linux/ssh_hardening.md

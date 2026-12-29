@@ -1,41 +1,41 @@
 # SSH Hardening
 
-## Stage 2 – Create a dedicated SSH administration account
+## Stage 1 – Create a dedicated SSH administration account
 
 **Goal:** Avoid using root for remote administration.
 
-For this exercise, create a dedicated administrative account on the Ubuntu server:
+I created a dedicated administrative account on the Ubuntu server:
 
 ```bash
 sudo adduser sysadmin
 ```
 
-Give the account sudo privileges:
+I then gave the account sudo privileges by adding it to the `sudo` group:
 
 ```bash
 sudo usermod -aG sudo sysadmin
 ```
 
-Verify the account and its group membership:
+I verified the account and its group membership. The output showed `sudo` in its groups:
 
 ```bash
 id sysadmin
 ```
 
-Check its sudo access:
+Finally, I checked its sudo access, which showed `(ALL : ALL) ALL`:
 
 ```bash
 sudo -l -U sysadmin
 ```
 
-![ssh admin account](/ssh_administration_account.png)
+![ssh admin account](../assets/images/ssh_administration_account.png)
 
 !!! note
     A non-standard username is not a meaningful security control by itself. The benefit is using a dedicated, identifiable account rather than permitting direct root login.
 
 ---
 
-## Stage 3 – Configure SSH key-based authentication
+## Stage 2 – Configure SSH key-based authentication
 
 **Goal:** Replace password logins with an Ed25519 key pair, so only a machine holding the private key can log in as `sysadmin`.
 
@@ -46,14 +46,14 @@ sudo -l -U sysadmin
 | Private key (`id_ed25519`) | The client (Windows admin workstation). It never leaves this machine. | Proves the client's identity |
 | Public key (`id_ed25519.pub`) | The server, in `/home/sysadmin/.ssh/authorized_keys` | Lets the server check the private key |
 
-The key pair is generated on the **client**, the machine I connect *from*, not on the Ubuntu server. The public key is then copied to the server.
+I generated the key pair on the **client**, the machine I connect *from*, not on the Ubuntu server, and then copied the public key to the server.
 
 !!! tip "Lesson learned"
     I first generated the key pair on the Ubuntu server under my main account. That put the private key on the wrong machine, and it wasn't linked to the `sysadmin` account at all. I deleted it and generated a new pair on the Windows client.
 
 ### Step 1 – Check the OpenSSH client
 
-In PowerShell on the Windows admin workstation:
+I confirmed the OpenSSH client was installed by running this in PowerShell on the Windows admin workstation:
 
 ```powershell
 ssh -V
@@ -63,6 +63,8 @@ The OpenSSH client is built into Windows 10/11 and Windows Server 2019+.
 
 ### Step 2 – Generate the key pair on the client
 
+I generated an Ed25519 key pair:
+
 ```powershell
 ssh-keygen -t ed25519 -C "sysadmin-access"
 ```
@@ -71,7 +73,7 @@ ssh-keygen -t ed25519 -C "sysadmin-access"
 - `-C "sysadmin-access"` adds a comment to label the key.
 - I set a passphrase to protect the private key if the file is ever copied.
 
-The keys are saved in the Windows user's profile: `C:\Users\<user>\.ssh\`.
+The keys were saved in the Windows user's profile: `C:\Users\<user>\.ssh\`.
 
 ### Step 3 – Copy the public key to the server
 
@@ -81,7 +83,7 @@ Most guides use `ssh-copy-id sysadmin@SERVER_IP`, but `ssh-copy-id` is a Linux/m
 type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh sysadmin@192.168.150.100 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
 ```
 
-This asks for the `sysadmin` **account password** one last time.
+This asked for the `sysadmin` **account password** one last time.
 
 #### Command breakdown
 
@@ -120,6 +122,8 @@ This asks for the `sysadmin` **account password** one last time.
 
 ### Step 4 – Test key-based login
 
+I tested the login from the Windows client. It asked for the key passphrase rather than the account password, confirming key-based authentication was working:
+
 ```powershell
 ssh sysadmin@192.168.150.100
 ```
@@ -129,7 +133,7 @@ ssh sysadmin@192.168.150.100
 | Asks for the **key passphrase** | Key-based authentication is working ✓ |
 | Asks for the **account password** | The key was not accepted. Check `authorized_keys` and its permissions |
 
-To check on the server:
+On the server, I confirmed the key and permissions were in place:
 
 ```bash
 cat ~/.ssh/authorized_keys      # should contain a line starting with ssh-ed25519
