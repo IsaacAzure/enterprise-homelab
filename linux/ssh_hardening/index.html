@@ -2401,7 +2401,7 @@ AllowUsers sysadmin
 <code>AllowUsers</code> works as an allow list: any account not named in it is refused, even if its credentials are valid. Because I had only listed <code>sysadmin</code>, <code>solo</code> was blocked, which confirmed the setting was working.</p>
 </div>
 <h3 id="step-4-add-the-main-account-to-allowusers">Step 4 – Add the main account to AllowUsers</h3>
-<p>With the restriction confirmed, I used the original <code>sysadmin</code> session that was still open to add <code>solo</code>, completing the list of accounts that need SSH access:</p>
+<p>With the restriction confirmed, I used the original <code>sysadmin</code> session that was still open to add <code>solo</code> to the /etc/ssh/sshd_config file, completing the list of accounts that need SSH access:</p>
 <div class="highlight"><pre><span></span><code>AllowUsers sysadmin solo
 </code></pre></div>
 <p>I reloaded SSH and opened a new connection as <code>solo</code>, which succeeded.</p>
@@ -2422,6 +2422,8 @@ AllowUsers sysadmin
 <p><code>sshd_config</code> loads the files in <code>sshd_config.d/</code> first, and <code>sshd</code> uses the first value it finds. The cloud-init file was overriding my <code>PasswordAuthentication no</code>.</p>
 </div>
 <p>Before disabling passwords, I copied my public key to <code>solo</code> as well, so it would not be locked out. I then set <code>PasswordAuthentication no</code> in <code>50-cloud-init.conf</code>. <code>KbdInteractiveAuthentication no</code> was already set by default.</p>
+<div class="highlight"><pre><span></span><code><span class="nb">type</span><span class="w"> </span><span class="nv">$env</span>:USERPROFILE<span class="se">\.</span>ssh<span class="se">\i</span>d_ed25519.pub<span class="w"> </span><span class="p">|</span><span class="w"> </span>ssh<span class="w"> </span>solo@192.168.150.100<span class="w"> </span><span class="s2">&quot;mkdir -p ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 700 ~/.ssh &amp;&amp; chmod 600 ~/.ssh/authorized_keys&quot;</span>
+</code></pre></div>
 <h3 id="step-6-replace-allowusers-with-allowgroups">Step 6 – Replace AllowUsers with AllowGroups</h3>
 <p>To manage SSH access through group membership instead of editing <code>sshd_config</code>, I created a group and added both accounts:</p>
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>groupadd<span class="w"> </span>ssh-users
@@ -2455,7 +2457,7 @@ allowgroups ssh-users
 <p class="admonition-title">Note</p>
 <p>Changing the port is not a security control on its own. It reduces log noise from automated scans, while keys, <code>AllowGroups</code> and <code>PermitRootLogin no</code> provide the real protection.</p>
 </div>
-<p>To avoid locking myself out, I added port 2222 alongside 22 first:</p>
+<p>To avoid locking myself out, I added port 2222 to the sshyd_config file alongside 22 first:</p>
 <div class="highlight"><pre><span></span><code>Port 22
 Port 2222
 </code></pre></div>
@@ -2553,15 +2555,13 @@ sshd-session[3903]: pam_unix(sshd:session): session closed for user sysadmin
 <p>My first attempt returned:
 <div class="highlight"><pre><span></span><code>ssh: Could not resolve hostname ubuntu: No such host is known.
 </code></pre></div>
-SSH was not reading the file. On Windows, this is usually caused by Notepad saving it as <code>config.txt</code>, or PowerShell saving it in UTF-16 encoding, which OpenSSH cannot read.</p>
+SSH was not reading the file.</p>
 </div>
-<p>I recreated the file with the correct name and encoding:</p>
-<div class="highlight"><pre><span></span><code><span class="sh">@&quot;</span>
-<span class="sh">Host ubuntu</span>
-<span class="sh">    HostName 192.168.150.100</span>
-<span class="sh">    Port 2222</span>
-<span class="sh">    User sysadmin</span>
-<span class="sh">&quot;@</span> <span class="p">|</span> <span class="nb">Set-Content</span> <span class="n">-Path</span> <span class="nv">$env:USERPROFILE</span><span class="p">\.</span><span class="n">ssh</span><span class="p">\</span><span class="n">config</span> <span class="n">-Encoding</span> <span class="n">ascii</span>
+<p>I listed the <code>.ssh</code> folder and found Notepad had saved the file as <code>config.txt</code>, which SSH ignores:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Get-ChildItem</span> <span class="nv">$env:USERPROFILE</span><span class="p">\.</span><span class="n">ssh</span>
+</code></pre></div>
+<p>I renamed it to <code>config</code>, with no extension:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">Rename-Item</span> <span class="nv">$env:USERPROFILE</span><span class="p">\.</span><span class="n">ssh</span><span class="p">\</span><span class="n">config</span><span class="p">.</span><span class="n">txt</span> <span class="n">config</span>
 </code></pre></div>
 <p>I confirmed SSH was reading it without connecting:</p>
 <div class="highlight"><pre><span></span><code><span class="n">ssh</span> <span class="n">-G</span> <span class="n">ubuntu</span> <span class="p">|</span> <span class="nb">Select-String</span> <span class="s2">&quot;^hostname|^port|^user&quot;</span>
