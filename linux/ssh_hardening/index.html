@@ -2193,10 +2193,6 @@
 </tbody>
 </table>
 <p>I generated the key pair on the <strong>client</strong>, the machine I connect <em>from</em>, not on the Ubuntu server, and then copied the public key to the server.</p>
-<div class="admonition tip">
-<p class="admonition-title">Lesson learned</p>
-<p>I first generated the key pair on the Ubuntu server under my main account. That put the private key on the wrong machine, and it wasn't linked to the <code>sysadmin</code> account at all. I deleted it and generated a new pair on the Windows client.</p>
-</div>
 <h3 id="step-1-check-the-openssh-client">Step 1 – Check the OpenSSH client</h3>
 <p>I confirmed the OpenSSH client was installed by running this in PowerShell on the Windows admin workstation:</p>
 <div class="highlight"><pre><span></span><code><span class="n">ssh</span> <span class="n">-V</span>
