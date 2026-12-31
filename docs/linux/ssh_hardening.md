@@ -206,7 +206,7 @@ ssh solo@192.168.150.100
 
 ### Step 4 – Add the main account to AllowUsers
 
-With the restriction confirmed, I used the original `sysadmin` session that was still open to add `solo`, completing the list of accounts that need SSH access:
+With the restriction confirmed, I used the original `sysadmin` session that was still open to add `solo` to the /etc/ssh/sshd_config file, completing the list of accounts that need SSH access:
 
 ```text
 AllowUsers sysadmin solo
@@ -235,6 +235,10 @@ sudo grep -ri passwordauthentication /etc/ssh/sshd_config.d/
     `sshd_config` loads the files in `sshd_config.d/` first, and `sshd` uses the first value it finds. The cloud-init file was overriding my `PasswordAuthentication no`.
 
 Before disabling passwords, I copied my public key to `solo` as well, so it would not be locked out. I then set `PasswordAuthentication no` in `50-cloud-init.conf`. `KbdInteractiveAuthentication no` was already set by default.
+
+```bash
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh solo@192.168.150.100 "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
+```
 
 ### Step 6 – Replace AllowUsers with AllowGroups
 
@@ -281,7 +285,7 @@ allowgroups ssh-users
 !!! note
     Changing the port is not a security control on its own. It reduces log noise from automated scans, while keys, `AllowGroups` and `PermitRootLogin no` provide the real protection.
 
-To avoid locking myself out, I added port 2222 alongside 22 first:
+To avoid locking myself out, I added port 2222 to the sshyd_config file alongside 22 first:
 
 ```text
 Port 22
@@ -403,17 +407,18 @@ ssh ubuntu
     ```text
     ssh: Could not resolve hostname ubuntu: No such host is known.
     ```
-    SSH was not reading the file. On Windows, this is usually caused by Notepad saving it as `config.txt`, or PowerShell saving it in UTF-16 encoding, which OpenSSH cannot read.
+    SSH was not reading the file.
 
-I recreated the file with the correct name and encoding:
+I listed the `.ssh` folder and found Notepad had saved the file as `config.txt`, which SSH ignores:
 
 ```powershell
-@"
-Host ubuntu
-    HostName 192.168.150.100
-    Port 2222
-    User sysadmin
-"@ | Set-Content -Path $env:USERPROFILE\.ssh\config -Encoding ascii
+Get-ChildItem $env:USERPROFILE\.ssh
+```
+
+I renamed it to `config`, with no extension:
+
+```powershell
+Rename-Item $env:USERPROFILE\.ssh\config.txt config
 ```
 
 I confirmed SSH was reading it without connecting:
